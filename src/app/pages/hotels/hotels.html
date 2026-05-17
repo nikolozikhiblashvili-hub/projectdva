@@ -1,0 +1,28 @@
+
+<input
+  type="text"
+  placeholder="Search by city"
+  [(ngModel)]="city"
+  (input)="filterHotels()"
+>
+<div class="grid">
+
+  @for(hotel of filteredHotels; track hotel.id) {
+
+    <div class="card">
+
+      <img [src]="hotel.featuredImage">
+
+      <h2>{{ hotel.name }}</h2>
+
+      <p>{{ hotel.city }}</p>
+
+      <button [routerLink]="['/rooms', hotel.id]">
+        Rooms
+      </button>
+
+    </div>
+
+  }
+
+</div>

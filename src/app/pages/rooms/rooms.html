@@ -1,0 +1,94 @@
+<form [formGroup]="filterForm">
+
+  <select formControlName="type">
+    <option value="">All</option>
+    <option value="1">Single Room</option>
+    <option value="2">Double Room</option>
+    <option value="3">Deluxe Room</option>
+  </select>
+
+  <input
+    type="number"
+    placeholder="Min Price"
+    formControlName="minPrice"
+  >
+
+  <input
+    type="number"
+    placeholder="Max Price"
+    formControlName="maxPrice"
+  >
+ <button type="button" (click)="filterRooms()">
+    Filter
+  </button>
+
+  <button type="button" (click)="reset()">
+    Reset
+  </button>
+
+</form>
+
+<div class="grid">
+   @for(room of filteredRooms; track room.id) {
+
+    <div class="card">
+
+      @if (getRoomImage(room); as imageUrl) {
+        <img [src]="imageUrl" (error)="handleImageError($event)" [alt]="room.name">
+      } @else {
+        <div class="image-placeholder">{{ room.name }}</div>
+      }
+
+      <h2>{{ room.name }}</h2>
+
+      <p>{{ room.pricePerNight }} GEL</p>
+
+      <button (click)="openBooking(room)">
+        Book Room
+      </button>
+
+    </div>
+     }
+
+</div>
+
+<div *ngIf="selectedRoom">
+
+<div class="overlay">
+
+  <div class="modal">
+
+    <h2>Book Room</h2>
+
+    <form [formGroup]="bookingForm" (ngSubmit)="bookRoom()">
+     <input
+        type="text"
+        placeholder="Name"
+        formControlName="customerName"
+      >
+
+      <input
+        type="text"
+        placeholder="Phone"
+        formControlName="customerPhone"
+      >
+
+      <input
+        type="date"
+        formControlName="checkInDate"
+      >
+      <input
+        type="date"
+        formControlName="checkOutDate"
+      >
+
+      <p class="error" *ngIf="bookingError">{{ bookingError }}</p>
+
+      <button type="submit" [disabled]="bookingLoading">
+        {{ bookingLoading ? 'Booking...' : 'Confirm Booking' }}
+      </button>
+
+    </form>
+    </div>
+  </div>
+</div>

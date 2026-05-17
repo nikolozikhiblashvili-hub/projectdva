@@ -1,0 +1,58 @@
+.bookings-page {
+  max-width: 1100px;
+  margin: 32px auto;
+  padding: 0 20px;
+}
+
+h1 {
+  margin-bottom: 20px;
+}
+
+.bookings {
+  display: grid;
+  gap: 14px;
+}
+
+.booking-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: center;
+  gap: 20px;
+  padding: 18px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: white;
+}
+
+.booking-card h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.booking-card p {
+  margin: 4px 0;
+}
+
+button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #d92828;
+  color: white;
+  cursor: pointer;
+}
+
+.status,
+.empty {
+  color: #555;
+}
+
+.error {
+  color: #c02020;
+}
+
+@media (max-width: 700px) {
+  .booking-card {
+    grid-template-columns: 1fr;
+  }
+}
