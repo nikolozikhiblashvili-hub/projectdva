@@ -1,15 +1,31 @@
 <section class="bookings-page">
   <h1>Booked Rooms</h1>
 
+  <form class="phone-filter" (ngSubmit)="onPhoneChange()">
+    <label for="booking-phone">Phone number</label>
+    <input
+      id="booking-phone"
+      name="bookingPhone"
+      type="tel"
+      placeholder="Enter your phone number"
+      [(ngModel)]="customerPhone"
+    >
+    <button type="submit">Show my bookings</button>
+  </form>
+
   <p class="status" *ngIf="loading">Loading bookings...</p>
   <p class="error" *ngIf="error">{{ error }}</p>
 
-  <div class="empty" *ngIf="!loading && !error && bookings.length === 0">
+  <div class="empty" *ngIf="!loading && !error && !customerPhone">
+    Enter your phone number to see your bookings.
+  </div>
+
+  <div class="empty" *ngIf="!loading && !error && customerPhone && bookings.length === 0">
     No booked rooms found.
   </div>
 
   <div class="bookings" *ngIf="bookings.length > 0">
-    <p class="status">Showing latest {{ bookings.length }} bookings.</p>
+    <p class="status">Showing {{ bookings.length }} booking{{ bookings.length === 1 ? '' : 's' }} for {{ customerPhone }}.</p>
 
     <article class="booking-card" *ngFor="let booking of bookings">
       <div>

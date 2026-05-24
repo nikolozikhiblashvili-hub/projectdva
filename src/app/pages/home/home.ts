@@ -6,18 +6,31 @@ import { RouterModule } from '@angular/router';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule,RouterModule],
+  imports: [CommonModule, RouterModule],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home implements OnInit {
-    hotels: any[] = [];
+  hotels: any[] = [];
+  loading = false;
+  error = '';
 
   constructor(private hotelService: Hotelservice) {}
 
   ngOnInit(): void {
-    this.hotelService.getHotels().subscribe(res => {
-      this.hotels = res.slice(0, 3);
+    this.loading = true;
+    this.error = '';
+
+    this.hotelService.getHotels().subscribe({
+      next: (hotels) => {
+        this.hotels = hotels.slice(0, 3);
+        this.loading = false;
+      },
+      error: () => {
+        this.hotels = [];
+        this.loading = false;
+        this.error = 'Featured hotels could not be loaded right now.';
+      },
     });
   }
 }

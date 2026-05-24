@@ -39,7 +39,7 @@ export class Hotelservice {
 
 
   cancelBooking(id: number) {
-    return this.http.delete(`${this.api}/Booking/${id}`);
+    return this.http.delete(`${this.api}/Booking/${id}`, { responseType: 'text' });
   }
 
   private parseBookings(response: string): Booking[] {

@@ -1,5 +1,14 @@
-<nav>
-  <a routerLink="/">Home</a>
-  <a routerLink="/hotels">Hotels</a>
-  <a routerLink="/booked-rooms">Booked Rooms</a>
+<nav *ngIf="currentUser$ | async" [class.open]="menuOpen">
+  <button type="button" class="burger" (click)="toggleMenu()" aria-label="Toggle menu">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <div class="nav-links" (click)="closeMenu()">
+    <a routerLink="/home">Home</a>
+    <a routerLink="/hotels">Hotels</a>
+    <a routerLink="/booked-rooms">Booked Rooms</a>
+    <button type="button" (click)="signOut()">Sign Out</button>
+  </div>
 </nav>

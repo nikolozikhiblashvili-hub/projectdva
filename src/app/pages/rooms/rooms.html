@@ -28,6 +28,13 @@
 
 </form>
 
+<p class="loading" *ngIf="roomsLoading">Loading rooms...</p>
+<p class="error" *ngIf="roomsError">{{ roomsError }}</p>
+
+<div class="empty" *ngIf="!roomsLoading && !roomsError && filteredRooms.length === 0">
+  No rooms found.
+</div>
+
 <div class="grid">
    @for(room of filteredRooms; track room.id) {
 

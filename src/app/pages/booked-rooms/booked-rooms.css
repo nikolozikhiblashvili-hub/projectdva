@@ -5,7 +5,31 @@
 }
 
 h1 {
-  margin-bottom: 20px;
+  padding: 0;
+  margin: 0 0 20px;
+}
+
+.phone-filter {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 22px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow);
+}
+
+.phone-filter label {
+  display: grid;
+  gap: 6px;
+  color: #333;
+  font-weight: 600;
+}
+
+.phone-filter input {
+  min-width: 240px;
 }
 
 .bookings {
@@ -19,9 +43,10 @@ h1 {
   align-items: center;
   gap: 20px;
   padding: 18px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: white;
+  background: var(--surface);
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
 }
 
 .booking-card h2 {
@@ -31,15 +56,15 @@ h1 {
 
 .booking-card p {
   margin: 4px 0;
+  color: var(--muted);
 }
 
 button {
-  padding: 10px 14px;
-  border: 0;
-  border-radius: 6px;
   background: #d92828;
-  color: white;
-  cursor: pointer;
+}
+
+.phone-filter button {
+  background: var(--primary);
 }
 
 .status,
@@ -52,6 +77,16 @@ button {
 }
 
 @media (max-width: 700px) {
+  .phone-filter {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .phone-filter input {
+    min-width: 0;
+    width: 100%;
+  }
+
   .booking-card {
     grid-template-columns: 1fr;
   }

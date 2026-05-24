@@ -1,28 +1,28 @@
+<section class="hotels-hero">
+  <div class="hero-copy">
+    <p class="hero-label">Khibla Hotel</p>
+    <h1>Welcome to Khibla Hotel</h1>
+    <p>Find your ideal room, enjoy fast booking, and stay in comfort with premium service.</p>
+  </div>
+</section>
 
-<input
-  type="text"
-  placeholder="Search by city"
-  [(ngModel)]="city"
-  (input)="filterHotels()"
->
+<input type="text" placeholder="Search by city" [(ngModel)]="city" (input)="filterHotels()" />
+
+<p class="loading" *ngIf="loading">Loading hotels...</p>
+<p class="error" *ngIf="error">{{ error }}</p>
+
+<div class="empty" *ngIf="!loading && !error && filteredHotels.length === 0">No hotels found.</div>
+
 <div class="grid">
-
-  @for(hotel of filteredHotels; track hotel.id) {
-
+  @for (hotel of filteredHotels; track hotel.id) {
     <div class="card">
-
-      <img [src]="hotel.featuredImage">
+      <img [src]="hotel.featuredImage" />
 
       <h2>{{ hotel.name }}</h2>
 
       <p>{{ hotel.city }}</p>
 
-      <button [routerLink]="['/rooms', hotel.id]">
-        Rooms
-      </button>
-
+      <button [routerLink]="['/rooms', hotel.id]">Rooms</button>
     </div>
-
   }
-
 </div>

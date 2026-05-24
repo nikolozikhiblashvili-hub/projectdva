@@ -1,21 +1,18 @@
 <h1>Featured Hotels</h1>
 
+<p class="loading" *ngIf="loading">Loading hotels...</p>
+<p class="error" *ngIf="error">{{ error }}</p>
+
 <div class="grid">
-
-  @for(hotel of hotels; track hotel.id) {
-
+  @for (hotel of hotels; track hotel.id) {
     <div class="card">
-      <img [src]="hotel.featuredImage">
+      <img [src]="hotel.featuredImage" />
 
       <h2>{{ hotel.name }}</h2>
 
       <p>{{ hotel.city }}</p>
 
-      <button [routerLink]="['/rooms', hotel.id]">
-        View Rooms
-      </button>
+      <button [routerLink]="['/rooms', hotel.id]">View Rooms</button>
     </div>
-
   }
-
 </div>

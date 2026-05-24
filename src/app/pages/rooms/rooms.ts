@@ -1,11 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { Room } from '../../core/services/models/room.model';
+import { Booking, BookingRequest } from '../../core/services/models/booking.model';
 
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Hotelservice } from '../../core/services/hotel.servise';
 import { ActivatedRoute } from '@angular/router';
-import { BookingRequest } from '../../core/services/models/booking.model';
 
 @Component({
   selector: 'app-rooms',
@@ -24,9 +24,15 @@ rooms: Room[] = [];
 
   selectedRoom: Room | null = null;
   filterForm!: FormGroup;
-bookingForm!: FormGroup;
+  bookingForm!: FormGroup;
   bookingError = '';
   bookingLoading = false;
+  roomsLoading = false;
+  roomsError = '';
+  existingBookings: Booking[] = [];
+  private readonly localBookingsKey = 'localBookings';
+  private readonly customerPhoneKey = 'customerPhone';
+  private readonly cancelledBookingsKey = 'cancelledBookings';
 
   private readonly brokenImageNames = new Set([
     '78e5bc5d.jpg',
@@ -54,9 +60,30 @@ bookingForm!: FormGroup;
 
     const id = Number(this.route.snapshot.paramMap.get('id'));
 
-    this.hotelService.getHotelRooms(id).subscribe(res => {
-      this.rooms = res.rooms;
-      this.filteredRooms = res.rooms;
+    this.roomsLoading = true;
+    this.roomsError = '';
+
+    this.hotelService.getHotelRooms(id).subscribe({
+      next: res => {
+        this.rooms = res.rooms || [];
+        this.filteredRooms = this.rooms;
+        this.roomsLoading = false;
+      },
+      error: () => {
+        this.rooms = [];
+        this.filteredRooms = [];
+        this.roomsLoading = false;
+        this.roomsError = 'Rooms could not be loaded right now. Please try again in a moment.';
+      }
+    });
+
+    this.hotelService.getBookings().subscribe({
+      next: bookings => {
+        this.existingBookings = bookings;
+      },
+      error: () => {
+        this.existingBookings = [];
+      }
     });
   }
    filterRooms() {
@@ -130,8 +157,13 @@ bookingForm!: FormGroup;
       totalPrice: Math.round(this.calculateTotalPrice(this.selectedRoom.pricePerNight)),
       isConfirmed: true
     };
-    this.bookingLoading = true;
 
+    if (this.isRoomAlreadyBooked(booking)) {
+      this.bookingError = 'უკვე დაჯავშნილია';
+      return;
+    }
+
+    this.bookingLoading = true;
     this.createBooking(booking);
   }
 
@@ -169,10 +201,13 @@ bookingForm!: FormGroup;
   private createBooking(booking: BookingRequest): void {
     this.hotelService.createBooking(booking)
       .subscribe({
-        next: () => {
+        next: (response) => {
           alert('Room booked successfully');
 
-          this.saveLocalBooking(booking);
+          const savedBooking = this.parseCreatedBooking(response) ?? booking;
+
+          this.rememberCustomerPhone(savedBooking.customerPhone);
+          this.saveLocalBooking(savedBooking);
           this.bookingForm.reset();
           this.selectedRoom = null;
           this.bookingLoading = false;
@@ -185,23 +220,45 @@ bookingForm!: FormGroup;
   }
 
   private getBookingError(error: any): string {
-    if (typeof error?.error === 'string') {
+    if (error?.status === 409 || error?.status === 400) {
+      return 'უკვე დაჯავშნილია';
+    }
+
+    if (typeof error?.error === 'string' && error.error.trim().length > 0) {
       return error.error;
     }
 
-    if (error?.error?.message) {
-      return error.error.message;
-    }
+    return 'Booking failed. Please try again.';
+  }
 
-    if (error?.status === 400) {
-      return 'Booking failed. The room may already be booked for these dates.';
-    }
+  private isRoomAlreadyBooked(booking: BookingRequest): boolean {
+    const allBookings = [...this.getLocalBookings(), ...this.existingBookings];
 
-    if (error?.status === 504) {
-      return 'Booking server timed out. Please try again in a moment.';
-    }
+    return allBookings.some(existing => {
+      if (!existing.roomID || existing.roomID !== booking.roomID) {
+        return false;
+      }
 
-    return 'Booking failed. Please check the dates and try again.';
+      if (this.getBookingKey(existing) === this.getBookingKey(booking)) {
+        return false;
+      }
+
+      return this.doDateRangesOverlap(
+        existing.checkInDate,
+        existing.checkOutDate,
+        booking.checkInDate,
+        booking.checkOutDate
+      );
+    });
+  }
+
+  private doDateRangesOverlap(startA: string, endA: string, startB: string, endB: string): boolean {
+    const aStart = new Date(startA).getTime();
+    const aEnd = new Date(endA).getTime();
+    const bStart = new Date(startB).getTime();
+    const bEnd = new Date(endB).getTime();
+
+    return aStart < bEnd && bStart < aEnd;
   }
 
   private saveLocalBooking(booking: BookingRequest): void {
@@ -213,27 +270,64 @@ bookingForm!: FormGroup;
     const bookings = this.getLocalBookings()
       .filter(item => this.getBookingKey(item) !== this.getBookingKey(localBooking));
 
+    this.removeCancelledBooking(localBooking);
     bookings.unshift(localBooking);
-    localStorage.setItem('localBookings', JSON.stringify(bookings));
+    localStorage.setItem(this.localBookingsKey, JSON.stringify(bookings));
   }
 
   private getLocalBookings(): BookingRequest[] {
     try {
-      const bookings = JSON.parse(localStorage.getItem('localBookings') || '[]');
+      const bookings = JSON.parse(localStorage.getItem(this.localBookingsKey) || '[]');
       return Array.isArray(bookings) ? bookings : [];
     } catch {
       return [];
     }
   }
 
-  private getBookingKey(booking: BookingRequest): string {
+  private getBookingKey(booking: Booking | BookingRequest): string {
     return [
-      booking.id,
-      booking.roomID,
+      booking.roomID || booking.roomId,
       booking.checkInDate,
       booking.checkOutDate,
       booking.customerName,
-      booking.customerPhone
+      (booking.customerPhone || '').replace(/\D/g, '')
     ].join('|');
+  }
+
+  private parseCreatedBooking(response: string): BookingRequest | null {
+    if (!response) {
+      return null;
+    }
+
+    try {
+      const parsed = JSON.parse(response) as BookingRequest;
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private rememberCustomerPhone(phone: string | null): void {
+    const normalizedPhone = phone?.trim();
+
+    if (normalizedPhone) {
+      localStorage.setItem(this.customerPhoneKey, normalizedPhone);
+    }
+  }
+
+  private removeCancelledBooking(booking: BookingRequest): void {
+    const cancelledBookings = this.getCancelledBookings()
+      .filter(item => item !== this.getBookingKey(booking));
+
+    localStorage.setItem(this.cancelledBookingsKey, JSON.stringify(cancelledBookings));
+  }
+
+  private getCancelledBookings(): string[] {
+    try {
+      const bookings = JSON.parse(localStorage.getItem(this.cancelledBookingsKey) || '[]');
+      return Array.isArray(bookings) ? bookings : [];
+    } catch {
+      return [];
+    }
   }
 }
